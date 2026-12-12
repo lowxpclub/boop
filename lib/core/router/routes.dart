@@ -6,5 +6,8 @@ abstract final class BoopRoutes {
   static const feed = '/feed';
   static const guide = '/guide';
 
+  /// Full-screen, outside the bottom HUD.
+  static const signIn = '/sign-in';
+
   static const branches = [nearby, boop, feed, guide];
 }

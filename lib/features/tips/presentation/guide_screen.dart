@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../../core/router/routes.dart';
 import '../../../core/shell/hud_page.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/domain/auth_session.dart';
 import '../../../theme/lowxp_mode.dart';
 import '../../../theme/lowxp_palette.dart';
 import '../../../theme/lowxp_typography.dart';
 import '../../../widgets/lowxp/lowxp.dart';
 
-/// Guide & Profile tab: guest caretaker card, studio theme switch and the
-/// field guide outline. Accounts and guides arrive in later phases.
+/// Guide & Profile tab: caretaker account card, studio theme switch and the
+/// field guide outline. Guides arrive in a later phase.
 class GuideScreen extends StatelessWidget {
   const GuideScreen({super.key});
 
@@ -20,54 +25,7 @@ class GuideScreen extends StatelessWidget {
       title: 'you & the pack',
       kana: 'ともだち',
       children: [
-        HudCard(
-          title: 'Guest caretaker',
-          status: 'Not signed in',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const MascotSlot(kind: PetKind.cat, size: 64),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'guest',
-                          style: LowxpType.heading.copyWith(color: p.highlight),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Sign-in arrives in a later phase.',
-                          style: LowxpType.body.copyWith(
-                            color: p.muted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              const PixelProgressBar(
-                value: 0,
-                level: 1,
-                label: '0 XP',
-                semanticLabel: 'Caretaker XP',
-              ),
-              const SizedBox(height: 14),
-              PixelProgressBar(
-                value: 0,
-                label: 'CARE STREAK · 0 DAYS',
-                color: p.safe,
-                semanticLabel: 'Care streak',
-              ),
-            ],
-          ),
-        ),
+        const _CaretakerCard(),
         const SizedBox(height: 16),
         const _ThemeCard(),
         const SizedBox(height: 16),
@@ -93,13 +51,155 @@ class GuideScreen extends StatelessWidget {
               StudioSignature(color: p.muted),
               const SizedBox(height: 4),
               Text(
-                'v0.1.0 · PHASE 1 SHELL',
+                'v0.1.0 · PHASE 2 ACCOUNTS',
                 style: LowxpType.hud.copyWith(color: p.muted),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Who you are to the pack: guest, member (verified or not), or a build
+/// without a backend. XP is read from the profile; nothing here is invented.
+class _CaretakerCard extends ConsumerWidget {
+  const _CaretakerCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = LowxpPalette.of(context);
+    final session =
+        ref.watch(authSessionProvider).value ??
+        ref.read(authRepositoryProvider).current;
+    final profile = ref.watch(caretakerProfileProvider);
+    final member = session.status == AuthStatus.member;
+    final verified = profile.value?.isVerified ?? false;
+
+    final (name, status, statusColor, note) = switch (session.status) {
+      AuthStatus.unavailable => (
+        'guest',
+        'Offline',
+        p.caution,
+        'Accounts are not set up in this build.',
+      ),
+      AuthStatus.signedOut => (
+        'guest',
+        'Not signed in',
+        null,
+        'Sign in to log boops and earn XP.',
+      ),
+      AuthStatus.guest => (
+        'guest',
+        'Guest',
+        null,
+        'Browsing as a guest. Locations show to about 200 m.',
+      ),
+      AuthStatus.member => (
+        profile.value?.displayName ??
+            profile.value?.handle ??
+            session.email ??
+            'caretaker',
+        profile.isLoading ? 'Loading' : (verified ? 'Verified' : 'Unverified'),
+        verified ? p.safe : p.caution,
+        profile.hasError
+            ? 'Could not load your profile. Check your connection.'
+            : verified
+            ? 'Verified caretaker: you see exact recent pins.'
+            : 'Locations show to about 200 m until a verified caretaker '
+                  'vouches for you.',
+      ),
+    };
+    final xp = member ? (profile.value?.xp ?? 0) : 0;
+
+    return HudCard(
+      title: member ? 'Caretaker' : 'Guest caretaker',
+      status: status,
+      statusColor: statusColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const MascotSlot(kind: PetKind.cat, size: 64),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: LowxpType.heading.copyWith(color: p.highlight),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      note,
+                      style: LowxpType.body.copyWith(
+                        color: p.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Levels need a curve that is not decided yet, so the bar stays at
+          // LV 01 and only the XP total is real.
+          PixelProgressBar(
+            value: 0,
+            level: 1,
+            label: '$xp XP',
+            semanticLabel: 'Caretaker XP',
+          ),
+          const SizedBox(height: 14),
+          PixelProgressBar(
+            value: 0,
+            label: 'CARE STREAK · 0 DAYS',
+            color: p.safe,
+            semanticLabel: 'Care streak',
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (!member)
+                Expanded(
+                  child: OffsetTactileButton(
+                    label: 'SIGN IN',
+                    variant: OffsetTactileVariant.rose,
+                    expand: true,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    onPressed: () => context.push(BoopRoutes.signIn),
+                  ),
+                ),
+              if (!member && session.hasSession) const SizedBox(width: 12),
+              if (session.hasSession)
+                Expanded(
+                  child: OffsetTactileButton(
+                    label: 'SIGN OUT',
+                    variant: OffsetTactileVariant.ghost,
+                    expand: true,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    onPressed: () async {
+                      try {
+                        await ref.read(authRepositoryProvider).signOut();
+                      } on AuthFailure catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(e.message)));
+                      }
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -10,10 +10,16 @@ and a lightweight Web build. It helps neighbours care for local pets and
 strays: you "boop" (scan) a tag, see the nearby pack, follow a feed, and learn
 care basics. The tagline is "boop a tag. look out for the pack."
 
-**Current state: Phase 1 only.** That means the scaffold, the lowxp.club
-design system, the splash screen and a four-tab HUD shell. The scanner, map,
-backend, auth, SOS and community features are later phases. Do not start a new
-phase unless the user explicitly asks for it.
+**Current state: Phase 2.**
+
+- **Phase 1:** the scaffold, the lowxp.club design system, the splash screen
+  and a four-tab HUD shell.
+- **Phase 2:** the Supabase schema, row level security, the
+  location-privacy RPCs and accounts (email code, Google, guest). See
+  [FEAT-003](docs/tracking/FEAT-003-phase-2-backend-auth.md).
+
+QR scanning, the map and feed UI, SOS and community are later phases. Do not
+start a new phase unless the user explicitly asks for it.
 
 - [PRODUCT.md](PRODUCT.md) covers product context, voice and honesty rules.
 - [DESIGN.md](DESIGN.md) covers the design system.
@@ -27,6 +33,8 @@ phase unless the user explicitly asks for it.
 | Dart | 3.10.7 (`sdk: ^3.10.7`) |
 | flutter_riverpod | 3.3.2 |
 | go_router | 17.5.0 |
+| supabase_flutter | 2.18.5 (supabase 2.16.6, gotrue 2.27.3, postgrest 2.9.2, app_links 7.0.0) |
+| DB test image | `supabase/postgres:17.12.0.006` (Postgres 17, PostGIS 3.3.7, pg_cron 1.6.4, pgTAP 1.3.3) |
 | flutter_lints | 6.0.0 (the analysis options add no custom rules) |
 | Xcode | 27.2 (iOS 27.2 simulator) |
 
@@ -37,17 +45,26 @@ of reach until the SDK moves.
 ## Module map
 
 ```
-lib/main.dart                 ProviderScope + BoopApp
+lib/main.dart                 reads BackendConfig, starts Supabase if configured, ProviderScope + BoopApp
+lib/core/backend/             BackendConfig (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY dart-defines, validation)
 lib/core/app.dart             MaterialApp.router; theme follows lowxpModeProvider
 lib/core/router/              routes.dart (BoopRoutes paths), app_router.dart (routerProvider)
 lib/core/shell/               HudShell + BottomHud (4 tabs), HudHeader/ModeChip, HudPage, LostSignalScreen
 lib/theme/                    LowxpPalette (ThemeExtension), LowxpType/LowxpFonts, LowxpTheme, LowxpMode + controller
 lib/widgets/lowxp/            reusable components; import through the lowxp.dart barrel
 lib/features/<f>/presentation Phase 1 screens: splash, map (Nearby), scanner (Boop), feed, tips (Guide)
-lib/features/{auth,animals,community,sos}/  README.md placeholders only (later phases)
+lib/features/auth/            AuthRepository (Supabase + unconfigured), providers, SignInScreen (/sign-in)
+lib/features/{animals,community,sos}/  README.md placeholders only (later phases)
+supabase/migrations/          Phase 2 schema, grants + RLS, location-privacy RPCs + pg_cron purge
+supabase/tests/database/      pgTAP suites (access, RLS, location privacy)
+supabase/config.toml          local CLI config (unverified) + templates/sign_in_code.html
+env/supabase.example.json     template for the ignored env/supabase.json
 assets/fonts/                 Fredoka (variable) + JetBrains Mono, with OFL licence files
 tool/generate_app_icons.py    regenerates launcher/web icons (needs Pillow)
-test/                         app_shell_test.dart (shell, routing, mode), lowxp_widgets_test.dart (components)
+tool/db_test.sh               runs the pgTAP suites in a throwaway supabase/postgres container
+tool/db_test/auth_shim.sql    test-only stand-ins for GoTrue's auth.uid()/auth.jwt()
+test/                         app_shell_test.dart (shell, routing, mode), lowxp_widgets_test.dart (components),
+                              auth_flow_test.dart (fake AuthRepository), backend_config_test.dart
 android/ ios/ web/            platform runners
 ```
 
@@ -83,6 +100,24 @@ android/ ios/ web/            platform runners
 - **Honesty.** Placeholder screens must say plainly that a feature is not live
   yet. Never show invented live data (pets, distances, counts or streaks above
   zero). See PRODUCT.md.
+- **Backend and privacy.**
+  - Every database change is a new migration in `supabase/migrations/`.
+    Never edit a migration that may already be deployed.
+  - Each table starts with every privilege revoked. Grant writes column by
+    column, and keep RLS on.
+  - `security definer` functions use `set search_path = ''` and fully
+    qualified names, and revoke `EXECUTE` from `public`.
+  - Coordinates follow
+    [research/location-privacy.md](docs/tracking/research/location-privacy.md).
+    Never add a view, policy, grant or RPC that returns raw or old
+    coordinates.
+  - Add pgTAP tests for any change to access or privacy.
+- **Config and secrets.**
+  - Backend settings come only from `--dart-define-from-file=env/supabase.json`.
+  - Never commit real keys, and never put a secret or service-role key in
+    the app; `BackendConfig` rejects them.
+  - When the config is missing, the app must still run and explain what is
+    missing.
 - **Comments.** Comment only what needs clarifying. Run `dart format` before
   finishing.
 
@@ -122,12 +157,15 @@ android/ ios/ web/            platform runners
 | Run one test file | `flutter test test/app_shell_test.dart` |
 | Run one test by name | `flutter test test/app_shell_test.dart --plain-name "mode chip switches"` |
 | Project check | `dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test` |
+| Database tests (needs Docker) | `tool/db_test.sh`, or `tool/db_test.sh supabase/tests/database/02_rls.test.sql` |
 
 These commands are opt-in:
 
 - `flutter devices`, then `flutter run -d <device-id>` (an emulator id or a
   simulator UDID)
 - `flutter build web --release`, which writes to `build/web`
+- `flutter run --dart-define-from-file=env/supabase.json`, which needs a
+  hosted project and a filled-in env file
 
 ### Writing tests
 
@@ -147,7 +185,8 @@ These commands are opt-in:
 | `ffmpeg` / `ffprobe` | Pull frames from screen recordings, for transient states like the splash. |
 | `adb` | Lives at `~/Library/Android/sdk/platform-tools/adb`. Use `adb -s <id> exec-out screencap -p > shot.png` for screenshots, and `adb shell am start -n club.lowxp.boop/.MainActivity` to launch. |
 | `xcrun simctl` | `simctl io <udid> screenshot shot.png` and `recordVideo`. simctl cannot inject taps. |
-| `git diff --check` | Catches whitespace errors. It only works once this folder is a git repository, which it is not yet. |
+| `git diff --check` | Catches whitespace errors in tracked changes. The folder is a git repository (`main`) with no commits yet, so it checks nothing until files are committed. |
+| `docker` | Runs `tool/db_test.sh`. See Known issues for this machine's Colima setup. |
 
 ## Known issues (verified)
 
@@ -161,6 +200,24 @@ These commands are opt-in:
 - **Theme choice is not persisted.** It is held in memory only and resets to
   Dusk on relaunch.
 - **Haptics do nothing on the web.**
+- **Docker on this machine.** It runs through Colima, but
+  `~/.docker/config.json` names a missing `desktop` credential helper. Run the
+  database tests with:
+
+  ```sh
+  DOCKER_CONFIG=<dir with {} config.json> DOCKER_HOST=unix://$HOME/.colima/default/docker.sock tool/db_test.sh
+  ```
+
+  The docker CLI comes from mise: `DOCKER="mise x docker-cli@29.10.1 -- docker"`.
+- **The `supabase/postgres` image is not GoTrue.**
+  - Its `auth.uid()` reads only the old GUC, `auth.jwt()` is missing, and
+    `auth.users` has no `is_anonymous` column.
+  - `tool/db_test/auth_shim.sql` patches all three, for tests only. Keep it
+    out of `supabase/`.
+- **Supabase is not deployed.**
+  - No hosted project, Google provider, redirect URLs or email template has
+    been configured from here.
+  - Auth has been tested only against a fake repository.
 
 ## Docs and tracking
 

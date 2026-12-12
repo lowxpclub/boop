@@ -116,6 +116,14 @@ and then enters on its own. The exit fades and scales slightly.
 - Tab bodies cross-fade over 260ms. Inactive branches are muted with
   `TickerMode` inside the fade, so their own animations pause but the fade-out
   still runs. A regression test covers this.
+- **Full-screen routes** sit outside the bottom HUD and fade in. The only one
+  today is `/sign-in`.
+  - They reuse `HudPage` with `onBack`, which adds a BACK chip (48dp target,
+    tick haptic).
+  - Each error appears as an SOS-tinted note inside the card whose action
+    failed, and is announced as a live region.
+- **Account status tags** on the Guide card: `OFFLINE` (caution),
+  `NOT SIGNED IN`, `GUEST`, `UNVERIFIED` (caution) and `VERIFIED` (safe).
 
 ## App icon
 

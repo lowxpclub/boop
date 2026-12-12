@@ -26,10 +26,14 @@ ios/Flutter/flutter_export_environment.sh
 
 # Machine-specific config
 android/local.properties
+supabase/.temp/
+supabase/.branches/
 
 # Secrets and signing material
 .env
 .env.*
+env/*.json
+!env/*.example.json
 key.properties
 *.keystore
 *.jks

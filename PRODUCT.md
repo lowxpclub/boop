@@ -23,4 +23,7 @@ Playful, cozy, a little nostalgic. Scanning is "booping": BOOP A TAG, LAST BOOPE
 Features ship in phases. Until a feature is real, its surface must say so plainly and must never show invented live data (no fake pets, distances, boop counts or streaks above zero).
 
 ## Phases
-Phase 1 = scaffold, design system, splash, four-tab shell. Scanner, map, feed, auth, SOS, community and tips arrive later.
+Phase 1 = scaffold, design system, splash, four-tab shell. Phase 2 = Supabase schema, row level security, location privacy and accounts (email code, Google, browse as guest). Scanner, map, feed, SOS, community and tips UI arrive later.
+
+## Location privacy
+Where an animal was seen is sensitive: it can lead people to animals, and to the people who feed them. The database, not the app, enforces these rules: coordinates older than 72 hours are never returned and are cleared; only verified caretakers see exact pins; everyone else, guests included, sees an approximate spot within about 200 m. Copy must never imply more precision than the viewer has. Details: [docs/tracking/research/location-privacy.md](docs/tracking/research/location-privacy.md).

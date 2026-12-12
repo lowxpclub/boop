@@ -1,7 +1,7 @@
 # EPIC-001: Later phases, real features beyond the Phase 1 shell
 
-**Status:** Not started. Gated: no later phase begins until the user says so
-(for Phase 2, "Proceed to Phase 2").
+**Status:** Phase 2 is in progress; the user said "Proceed to Phase 2".
+Phase 3 and later stay gated until the user explicitly asks for them.
 
 ## Context
 
@@ -28,4 +28,8 @@ reserved folders in `lib/features/`:
 
 ## Stories
 
-None yet. Create them when the phase scope is known.
+- [FEAT-003](../FEAT-003-phase-2-backend-auth.md): Phase 2, covering the
+  Supabase schema, location privacy, RLS and auth. The backend is now
+  Supabase.
+
+Create stories for later phases only when their scope is known.

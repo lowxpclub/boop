@@ -1,0 +1,46 @@
+# Supabase CLI config for local development (`supabase start`).
+# Unverified: the Supabase CLI was not installed when this was written, so
+# check it with the CLI before relying on it. Hosted projects ignore this file;
+# mirror the auth settings in the dashboard (see README.md).
+project_id = "boop"
+
+[api]
+# `private` holds helper functions and is deliberately not exposed.
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+major_version = 17
+
+[auth]
+# Web: run `flutter run -d chrome --web-port 3000` so redirects come back here.
+site_url = "http://localhost:3000"
+additional_redirect_urls = [
+  "http://localhost:3000",
+  "club.lowxp.boop://login-callback",
+]
+enable_signup = true
+# Guests browse with an anonymous session; they only ever see approximate
+# locations.
+enable_anonymous_sign_ins = true
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+otp_expiry = 3600
+
+# The app signs in with a 6-digit code, so both emails must include
+# {{ .Token }}.
+[auth.email.template.magic_link]
+subject = "your boop. sign-in code"
+content_path = "./supabase/templates/sign_in_code.html"
+
+[auth.email.template.confirmation]
+subject = "your boop. sign-in code"
+content_path = "./supabase/templates/sign_in_code.html"
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false
