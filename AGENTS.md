@@ -1,0 +1,223 @@
+# AGENTS.md
+
+This is the shared source of truth for AI coding agents working in this
+repository. `CLAUDE.md` and `.github/copilot-instructions.md` only point here.
+
+## Overview
+
+**boop.** by lowxp.club (`club.lowxp.boop`) is a Flutter app for Android, iOS
+and a lightweight Web build. It helps neighbours care for local pets and
+strays: you "boop" (scan) a tag, see the nearby pack, follow a feed, and learn
+care basics. The tagline is "boop a tag. look out for the pack."
+
+**Current state: Phase 1 only.** That means the scaffold, the lowxp.club
+design system, the splash screen and a four-tab HUD shell. The scanner, map,
+backend, auth, SOS and community features are later phases. Do not start a new
+phase unless the user explicitly asks for it.
+
+- [PRODUCT.md](PRODUCT.md) covers product context, voice and honesty rules.
+- [DESIGN.md](DESIGN.md) covers the design system.
+- [README.md](README.md) covers status, commands and platform notes.
+
+## Toolchain (verified)
+
+| Tool | Version |
+|---|---|
+| Flutter | 3.38.7 stable, the user's shared SDK |
+| Dart | 3.10.7 (`sdk: ^3.10.7`) |
+| flutter_riverpod | 3.3.2 |
+| go_router | 17.5.0 |
+| flutter_lints | 6.0.0 (the analysis options add no custom rules) |
+| Xcode | 27.2 (iOS 27.2 simulator) |
+
+Do not upgrade the shared Flutter SDK or change its global config.
+flutter_riverpod 3.5.0 and go_router 18.2.0 need Dart ^3.12, so they are out
+of reach until the SDK moves.
+
+## Module map
+
+```
+lib/main.dart                 ProviderScope + BoopApp
+lib/core/app.dart             MaterialApp.router; theme follows lowxpModeProvider
+lib/core/router/              routes.dart (BoopRoutes paths), app_router.dart (routerProvider)
+lib/core/shell/               HudShell + BottomHud (4 tabs), HudHeader/ModeChip, HudPage, LostSignalScreen
+lib/theme/                    LowxpPalette (ThemeExtension), LowxpType/LowxpFonts, LowxpTheme, LowxpMode + controller
+lib/widgets/lowxp/            reusable components; import through the lowxp.dart barrel
+lib/features/<f>/presentation Phase 1 screens: splash, map (Nearby), scanner (Boop), feed, tips (Guide)
+lib/features/{auth,animals,community,sos}/  README.md placeholders only (later phases)
+assets/fonts/                 Fredoka (variable) + JetBrains Mono, with OFL licence files
+tool/generate_app_icons.py    regenerates launcher/web icons (needs Pillow)
+test/                         app_shell_test.dart (shell, routing, mode), lowxp_widgets_test.dart (components)
+android/ ios/ web/            platform runners
+```
+
+## Conventions
+
+- **Feature-first layout.** A new feature goes in
+  `lib/features/<feature>/` with `presentation/` (and `data/` or `domain/` only
+  when a real need appears). Shared visual parts belong in
+  `lib/widgets/lowxp/`.
+- **State management.** Use Riverpod 3 `Provider` and `NotifierProvider`; see
+  `routerProvider` and `lowxpModeProvider`. Do not add another state library.
+- **Routing.** GoRouter with `StatefulShellRoute` for the tabs. Route paths
+  live only in `BoopRoutes`, and unknown routes go to `LostSignalScreen`.
+- **Colour.** Read colours through `LowxpPalette.of(context)`. Never hardcode
+  hex values in widgets; `LowxpSwatch` holds the raw brand values. Every
+  colour must work in both Dusk and Warm Paper.
+- **Type.** Use `LowxpType` styles: Fredoka for display, JetBrains Mono for
+  UI and HUD text. Fredoka is variable, so bold styles also need
+  `FontVariation('wght', …)`.
+- **Motion and haptics.**
+  - Wrap durations in `LowxpMotion.of(context, …)` so reduce-motion is
+    honoured.
+  - Trigger haptics through `LowxpHaptics` (tick, press, boop, ready). Do not
+    call `HapticFeedback` directly.
+  - Repeating animations must stop when their widget is offscreen.
+- **Accessibility.**
+  - Give meaningful custom painters and composite controls a `Semantics`
+    label.
+  - Exclude decorative stars, sprites and kana from semantics.
+  - Stand-alone `Semantics` wrappers use `container: true`.
+  - Keep tap targets at 48dp or larger, with text contrast of at least 4.5:1
+    in both modes.
+- **Honesty.** Placeholder screens must say plainly that a feature is not live
+  yet. Never show invented live data (pets, distances, counts or streaks above
+  zero). See PRODUCT.md.
+- **Comments.** Comment only what needs clarifying. Run `dart format` before
+  finishing.
+
+## Working rules
+
+- **Make focused changes.** Touch only what the task needs. Every bug fix
+  needs a regression test that fails without the fix. Preserve platform
+  behaviour, especially the iOS UIScene setup and the native launch colours.
+- **Keep docs current.** Update README.md, DESIGN.md or PRODUCT.md in the same
+  change as any user-visible, design-system or product-rule change.
+- **Search before reading.**
+  - Use `rg` or `rg -n` to find the code, then view only the relevant line
+    ranges.
+  - Filter noisy output, for example `flutter test 2>&1 | tail -20` or
+    `flutter analyze | head -40`.
+- **Look locally before searching the web.** Read package sources in
+  `~/.pub-cache/hosted/pub.dev/<package>-<version>/` and the Flutter SDK source
+  first. They match the pinned versions exactly; the web docs may not.
+- **Stop after two attempts at the same failure.** Report what you tried and
+  the exact blocker instead of looping.
+- **Treat visual and device checks as opt-in.** Screenshots, visual previews,
+  emulator or simulator runs and full platform builds happen only when the task
+  or user asks. Otherwise rely on focused tests and analysis, and state
+  plainly which checks you did not perform.
+- **Ask before changing dependencies.** Do not add, upgrade or remove
+  packages without approval.
+
+## Commands
+
+| Purpose | Command |
+|---|---|
+| Install dependencies | `flutter pub get` |
+| Format | `dart format lib test` |
+| Check formatting | `dart format --output=none --set-exit-if-changed lib test` |
+| Analyse | `flutter analyze` |
+| Run all tests | `flutter test` |
+| Run one test file | `flutter test test/app_shell_test.dart` |
+| Run one test by name | `flutter test test/app_shell_test.dart --plain-name "mode chip switches"` |
+| Project check | `dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test` |
+
+These commands are opt-in:
+
+- `flutter devices`, then `flutter run -d <device-id>` (an emulator id or a
+  simulator UDID)
+- `flutter build web --release`, which writes to `build/web`
+
+### Writing tests
+
+- Tests disable animations by default through `FakeAccessibilityFeatures`.
+  See the `_boot` helper in `test/app_shell_test.dart`.
+- The star field, pulse and cursor animations repeat forever, so
+  `pumpAndSettle` never settles once animations are on. Step frames
+  explicitly instead, with repeated `tester.pump(const Duration(milliseconds: 50))`.
+
+### Optional tools (installed on the dev machine)
+
+| Tool | Use |
+|---|---|
+| `rg` | Code search. |
+| `jq` | Inspect JSON, for example `jq . .claude/settings.json`. |
+| `sips` | Check image dimensions: `sips -g pixelWidth -g pixelHeight <png>`. |
+| `ffmpeg` / `ffprobe` | Pull frames from screen recordings, for transient states like the splash. |
+| `adb` | Lives at `~/Library/Android/sdk/platform-tools/adb`. Use `adb -s <id> exec-out screencap -p > shot.png` for screenshots, and `adb shell am start -n club.lowxp.boop/.MainActivity` to launch. |
+| `xcrun simctl` | `simctl io <udid> screenshot shot.png` and `recordVideo`. simctl cannot inject taps. |
+| `git diff --check` | Catches whitespace errors. It only works once this folder is a git repository, which it is not yet. |
+
+## Known issues (verified)
+
+- **iOS simulator builds on Xcode 27.** `flutter build ios --simulator` fails
+  because Xcode 27's `lipo -verify_arch` rejects the universal
+  (arm64 + x86_64) `Flutter.framework`. `flutter run -d <simulator-udid>`
+  works, because it builds only the active architecture.
+- **iOS 27 needs the UIScene lifecycle.** `ios/Runner/AppDelegate.swift` and
+  `Info.plist` (`UIApplicationSceneManifest`) follow Flutter's UIScene
+  template. Do not revert them.
+- **Theme choice is not persisted.** It is held in memory only and resets to
+  Dusk on relaunch.
+- **Haptics do nothing on the web.**
+
+## Docs and tracking
+
+- **Where things live.**
+  - Current behaviour: [README.md](README.md), [PRODUCT.md](PRODUCT.md) and
+    [DESIGN.md](DESIGN.md), indexed from
+    [docs/product/](docs/product/README.md).
+  - Ideas: [docs/intent/THOUGHTS.md](docs/intent/THOUGHTS.md).
+  - Work items: [docs/tracking/INDEX.md](docs/tracking/INDEX.md).
+- **Check documentation impact** after every change. If user-visible
+  behaviour, design or platform notes changed, update the owning doc in the
+  same change.
+- **Maintain the tracker.**
+  - Set the story's status when you start and finish work, and move finished
+    stories to `docs/tracking/done/`.
+  - Record decisions and open questions in the story.
+  - Take new IDs from the "Next free IDs" line in INDEX.md, and never reuse
+    one.
+- **Organise new thoughts.**
+  - Turn new entries in THOUGHTS.md (the Inbox and the Manual Notes) into new
+    or existing stories. Keep their meaning and uncertainty, and do not invent
+    requirements.
+  - Never rewrite or delete the user's Manual Notes; only append
+    `→ [ID](link)`.
+  - An idea is not approval to implement.
+- **Keep research durable.** Findings that will matter again go in
+  `docs/tracking/research/`, as one living note per topic. Do not write
+  redundant notes, dated logs, or scattered `NOTES.md` or `TODO.md` files.
+  Keep the docs proportionate to the project.
+
+## AI ignore files
+
+`.aiignore` is the canonical list of paths that AI tools should skip. These
+files mirror its patterns:
+
+- `.cursorignore` for Cursor
+- `.aiexclude` for Gemini in Android Studio
+- `.geminiignore` for Gemini CLI
+- the `permissions.deny` `Read(...)` rules in `.claude/settings.json` for
+  Claude Code
+
+To change the list, edit `.aiignore` first, then copy the change into each of
+the others. For Claude, prefix project-root paths with `/`, as in
+`Read(/build/**)`, and add the change to the existing rules without replacing
+them.
+
+These files are a convenience, not a security boundary. Not every tool
+honours them, and some only honour them in some modes. Never rely on them to
+protect secrets; keep secrets out of the workspace.
+
+## Skills
+
+Reusable task playbooks live in `.github/skills/`:
+
+- `performance-investigation`
+- `visual-review`
+- `platform-release`
+- `product-docs`
+
+Load a skill only when the task matches it.

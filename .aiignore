@@ -1,0 +1,57 @@
+# .aiignore: canonical list of paths AI tools should skip.
+# Mirrored in .cursorignore, .aiexclude, .geminiignore and the
+# .claude/settings.json Read deny rules. Edit this file first, then sync them.
+# This is not a security boundary: not every tool honours it.
+# Gitignore syntax. Source, tests, docs, pubspec.*, and android/ios/web
+# configuration stay visible.
+
+# Build output and tool caches
+build/
+.dart_tool/
+.flutter-plugins-dependencies
+coverage/
+android/.gradle/
+android/.kotlin/
+android/.cxx/
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/captures/
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+**/DerivedData/
+**/xcuserdata/
+.idea/workspace.xml
+*.log
+.DS_Store
+
+# Machine-specific config
+android/local.properties
+
+# Secrets and signing material
+.env
+.env.*
+key.properties
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Large binaries
+*.ttf
+*.otf
+*.jar
+*.apk
+*.aab
+*.ipa
+*.zip
+*.mp4
+*.mov
+app.*.symbols
+app.*.map.json

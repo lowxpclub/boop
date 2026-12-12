@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- lowxp.club Dusk canvas (Deep Plum #23192D); keep in sync with lib/theme/lowxp_palette.dart -->
+    <color name="boop_canvas">#FF23192D</color>
+</resources>
