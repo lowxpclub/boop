@@ -1,4 +1,6 @@
-# UX-002: Redesign Phase 1 UI to follow the earlier interactive mockup
+# BOOP-UX-0002: Redesign Phase 1 UI to follow the earlier interactive mockup
+
+**Legacy ID:** `UX-002` (same story; not a new allocation).
 
 **Status:** Done.
 

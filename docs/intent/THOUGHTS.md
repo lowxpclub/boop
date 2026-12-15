@@ -1,20 +1,12 @@
-# Thoughts: ideas and observations inbox
+# Processed ideas
 
-This is the user's inbox for ideas, observations and half-formed thoughts
-about boop. Anything here is **not approval to build**.
+Ideas and open decisions are in [the tracker](../tracking/INDEX.md).
+Anything recorded as an idea is **not approval to build**.
 
-Agents turn entries into stories in
-[../tracking/INDEX.md](../tracking/INDEX.md), keeping the original meaning
-and any uncertainty. Once an entry is captured, the agent leaves the text
-as written and appends a link to the story, like this: `→ [FEAT-002](...)`.
+Raw/manual input now belongs in workspace `../notes/inbox/boop/` relative to
+the repository root. Preserve original wording and append a processing receipt
+linking stories or [cleaned notes](../notes/README.md). See
+[WORKFLOW](../WORKFLOW.md) for standalone fallback.
 
-## Inbox
-
-Ideas captured by agents from conversations go here until they are turned
-into stories. The list is currently empty; every earlier observation is
-already tracked.
-
-## Manual Notes
-
-<!-- Write freely below this line. Agents never rewrite or delete text in
-     this section; they only append "→ [ID](link)" once a note is tracked. -->
+The former Manual Notes section was empty; the original is archived unchanged
+in workspace `notes/archive/boop/thoughts-before-migration-2026-12-14.md`.

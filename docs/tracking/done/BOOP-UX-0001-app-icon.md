@@ -1,6 +1,8 @@
-# UX-001: Minimal boop. app icon for Android, iOS and Web
+# BOOP-UX-0001: Minimal boop. app icon for Android, iOS and Web
 
-**Status:** Done. Shipped with [UX-002](UX-002-mockup-redesign.md).
+**Legacy ID:** `UX-001` (same story; not a new allocation).
+
+**Status:** Done. Shipped with [BOOP-UX-0002](BOOP-UX-0002-mockup-redesign.md).
 
 ## Context
 

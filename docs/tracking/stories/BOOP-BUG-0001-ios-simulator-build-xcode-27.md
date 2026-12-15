@@ -1,6 +1,8 @@
-# BUG-001: `flutter build ios --simulator` fails on Xcode 27
+# BOOP-BUG-0001: `flutter build ios --simulator` fails on Xcode 27
 
-**Status:** Open. A workaround exists.
+**Legacy ID:** `BUG-001` (same story; not a new allocation).
+
+**Status:** Proposed. A workaround exists.
 
 ## Context
 
@@ -12,7 +14,7 @@ Binary .../Flutter.framework/Flutter does not contain architectures "arm64 x86_6
 ```
 
 The analysis is in
-[research/ios-xcode-27.md](research/ios-xcode-27.md).
+[research/ios-xcode-27.md](../research/ios-xcode-27.md).
 
 ## Workaround
 
@@ -24,7 +26,7 @@ simulator architecture and works.
 - Which fix does the user want?
   - Upgrade the shared Flutter SDK to a release that handles Xcode 27. This
     is not yet verified; it would also unblock
-    [CHORE-001](CHORE-001-dependency-upgrades.md).
+    [BOOP-CHORE-0001](BOOP-CHORE-0001-dependency-upgrades.md).
   - Keep the workaround.
   - Use an older Xcode.
 

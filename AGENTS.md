@@ -16,7 +16,7 @@ care basics. The tagline is "boop a tag. look out for the pack."
   and a four-tab HUD shell.
 - **Phase 2:** the Supabase schema, row level security, the
   location-privacy RPCs and accounts (email code, Google, guest). See
-  [FEAT-003](docs/tracking/FEAT-003-phase-2-backend-auth.md).
+  [BOOP-FEAT-0003](docs/tracking/stories/BOOP-FEAT-0003-phase-2-backend-auth.md).
 
 QR scanning, the map and feed UI, SOS and community are later phases. Do not
 start a new phase unless the user explicitly asks for it.
@@ -128,6 +128,16 @@ android/ ios/ web/            platform runners
   behaviour, especially the iOS UIScene setup and the native launch colours.
 - **Keep docs current.** Update README.md, DESIGN.md or PRODUCT.md in the same
   change as any user-visible, design-system or product-rule change.
+- **Keep the studio reference current.** When code/design changes alter visual
+  language, foundational theme tokens, palette or font roles, reusable
+  components, or recurring interaction/motion patterns documented in
+  `../docs/DESIGN-REFERENCE.md`, update its affected section and verify source
+  links and values in the same change. Routine single-screen layout, copy or
+  content changes need no update. Distinguish implemented facts from ideas;
+  project design docs remain authoritative. The reference is an optional
+  overview, not a component library, and is local-only, not version-controlled.
+  If unavailable in a standalone checkout, record the needed update in the
+  owning work item or completion report for later.
 - **Search before reading.**
   - Use `rg` or `rg -n` to find the code, then view only the relevant line
     ranges.
@@ -185,7 +195,7 @@ These commands are opt-in:
 | `ffmpeg` / `ffprobe` | Pull frames from screen recordings, for transient states like the splash. |
 | `adb` | Lives at `~/Library/Android/sdk/platform-tools/adb`. Use `adb -s <id> exec-out screencap -p > shot.png` for screenshots, and `adb shell am start -n club.lowxp.boop/.MainActivity` to launch. |
 | `xcrun simctl` | `simctl io <udid> screenshot shot.png` and `recordVideo`. simctl cannot inject taps. |
-| `git diff --check` | Catches whitespace errors in tracked changes. The folder is a git repository (`main`) with no commits yet, so it checks nothing until files are committed. |
+| `git diff --check` | Catches whitespace errors in tracked changes. This folder is an independent Git repository with commit history. |
 | `docker` | Runs `tool/db_test.sh`. See Known issues for this machine's Colima setup. |
 
 ## Known issues (verified)
@@ -221,11 +231,22 @@ These commands are opt-in:
 
 ## Docs and tracking
 
+Start at [docs/README.md](docs/README.md). Follow the self-contained
+[workflow](docs/WORKFLOW.md): IDs use `BOOP-<TYPE>-<NNNN>`, with legacy
+aliases in [LEGACY_IDS.md](docs/tracking/LEGACY_IDS.md).
+When present, `../AGENTS.md` supplies workspace coordination, not required
+startup context. Commit, push or open a PR only when explicitly asked; run
+Git inside this repo.
+
 - **Where things live.**
   - Current behaviour: [README.md](README.md), [PRODUCT.md](PRODUCT.md) and
     [DESIGN.md](DESIGN.md), indexed from
     [docs/product/](docs/product/README.md).
-  - Ideas: [docs/intent/THOUGHTS.md](docs/intent/THOUGHTS.md).
+  - Processed ideas: [docs/intent/THOUGHTS.md](docs/intent/THOUGHTS.md).
+  - Raw/manual input: workspace `../notes/inbox/boop/`; without the workspace,
+    local ignored `tmp/notes-inbox/` (not backed up).
+  - Processed context and decision navigation: [notes](docs/notes/README.md)
+    and [decisions](docs/decisions/README.md).
   - Work items: [docs/tracking/INDEX.md](docs/tracking/INDEX.md).
 - **Check documentation impact** after every change. If user-visible
   behaviour, design or platform notes changed, update the owning doc in the
@@ -237,12 +258,30 @@ These commands are opt-in:
   - Take new IDs from the "Next free IDs" line in INDEX.md, and never reuse
     one.
 - **Organise new thoughts.**
-  - Turn new entries in THOUGHTS.md (the Inbox and the Manual Notes) into new
-    or existing stories. Keep their meaning and uncertainty, and do not invent
-    requirements.
-  - Never rewrite or delete the user's Manual Notes; only append
-    `→ [ID](link)`.
-  - An idea is not approval to implement.
+  - At the start of each substantive work session, read only
+    `../notes/inbox/boop/` and its receipts if present, even from this repo.
+    Without the workspace, check local ignored `tmp/notes-inbox/` if present.
+    Recursively discover all `**/*.md` files within that inbox, not just
+    THOUGHTS.md; do not follow links/symlinks outside it.
+  - Automatically organize unreceipted entries into existing records or new
+    Proposed stories; additions to existing stories remain proposed without
+    changing their status, priority or approval. Route durable goals/context
+    to existing intent or processed notes. Preserve uncertainty; ask only
+    when project or meaning cannot be classified safely.
+  - Never rewrite or delete raw notes. After saving a destination, append a
+    source-specific link receipt in the same raw file. Honor existing cross-file
+    THOUGHTS receipts and check existing records to avoid duplicates;
+    no unprocessed entries means no extra edits.
+  - Notes alone never authorize implementation or priority/approval changes.
+  - One writer allocates IDs and edits shared indexes; reserve IDs before
+    parallel work. Re-read files before writing and preserve other agents' edits.
+  - Do not create persistent `handoff.md` files; they duplicate state and go
+    stale. Before switching agents/sessions, update the owning story's status,
+    outcomes, completed/failing validation and checks not run, remaining work,
+    next concrete step and references. If interrupted before a full update,
+    append a concise continuation note to that work item before switching;
+    do not rely on chat history. Keep durable discoveries in existing docs
+    and archived handoff originals unchanged as historical provenance.
 - **Keep research durable.** Findings that will matter again go in
   `docs/tracking/research/`, as one living note per topic. Do not write
   redundant notes, dated logs, or scattered `NOTES.md` or `TODO.md` files.

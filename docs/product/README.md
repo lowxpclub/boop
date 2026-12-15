@@ -2,7 +2,8 @@
 
 This folder describes what boop. does **today**. It is not a list of plans.
 Plans and ideas belong in [../tracking/INDEX.md](../tracking/INDEX.md), and
-raw ideas belong in [../intent/THOUGHTS.md](../intent/THOUGHTS.md).
+processed intent is indexed from [../intent/THOUGHTS.md](../intent/THOUGHTS.md).
+Raw ideas belong in the workspace inbox; see [WORKFLOW](../WORKFLOW.md).
 
 The canonical current-behaviour documents stay at the repository root,
 because tools and contributors already read them there:

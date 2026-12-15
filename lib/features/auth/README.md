@@ -1,6 +1,6 @@
 # auth
 
-Accounts, added in Phase 2 ([FEAT-003](../../../docs/tracking/FEAT-003-phase-2-backend-auth.md)).
+Accounts, added in Phase 2 ([BOOP-FEAT-0003](../../../docs/tracking/stories/BOOP-FEAT-0003-phase-2-backend-auth.md)).
 
 - `domain/auth_session.dart` has `AuthSession` (unavailable, signedOut,
   guest or member) and `CaretakerProfile` (the caller's own `profiles` row).

@@ -7,26 +7,26 @@ This is the navigation hub for boop. work items. The rules live in
 
 | ID | Title | Status |
 |---|---|---|
-| [FEAT-003](FEAT-003-phase-2-backend-auth.md) | Phase 2: Supabase schema, location privacy, RLS and auth | In progress: code done and tested locally, not deployed |
-| [BUG-001](BUG-001-ios-simulator-build-xcode-27.md) | `flutter build ios --simulator` fails on Xcode 27 | Open, workaround exists |
-| [FEAT-002](FEAT-002-persist-theme-mode.md) | Remember the Dusk / Warm Paper choice across launches | Proposed, needs decision |
-| [UX-003](UX-003-mascot-art.md) | PS1-style low-poly cat and dog mascot art | Proposed, waiting on art |
-| [CHORE-001](CHORE-001-dependency-upgrades.md) | Upgrade flutter_riverpod and go_router when the SDK allows | Blocked on SDK decision |
-| [CHORE-002](CHORE-002-version-control.md) | Put the project under git version control | Partly done: repo exists, no commits |
+| [BOOP-FEAT-0003](stories/BOOP-FEAT-0003-phase-2-backend-auth.md) | Phase 2: Supabase schema, location privacy, RLS and auth | In progress: code done and tested locally, not deployed |
+| [BOOP-BUG-0001](stories/BOOP-BUG-0001-ios-simulator-build-xcode-27.md) | `flutter build ios --simulator` fails on Xcode 27 | Proposed, workaround exists |
+| [BOOP-FEAT-0002](stories/BOOP-FEAT-0002-persist-theme-mode.md) | Remember the Dusk / Warm Paper choice across launches | Proposed, needs decision |
+| [BOOP-UX-0003](stories/BOOP-UX-0003-mascot-art.md) | PS1-style low-poly cat and dog mascot art | Proposed, waiting on art |
+| [BOOP-CHORE-0001](stories/BOOP-CHORE-0001-dependency-upgrades.md) | Upgrade flutter_riverpod and go_router when the SDK allows | Blocked on SDK decision |
 
 ## Epics
 
 | ID | Title | Status |
 |---|---|---|
-| [EPIC-001](epics/EPIC-001-later-phases.md) | Later phases: real features beyond the Phase 1 shell | Phase 2 in progress; later phases gated |
+| [BOOP-EPIC-0001](epics/BOOP-EPIC-0001-later-phases.md) | Later phases: real features beyond the Phase 1 shell | Phase 2 in progress; later phases gated |
 
 ## Done
 
 | ID | Title |
 |---|---|
-| [FEAT-001](done/FEAT-001-phase-1-shell.md) | Phase 1: scaffold, design system, splash and HUD shell |
-| [UX-002](done/UX-002-mockup-redesign.md) | Redesign Phase 1 UI to follow the earlier interactive mockup |
-| [UX-001](done/UX-001-app-icon.md) | Minimal boop. app icon for Android, iOS and Web |
+| [BOOP-FEAT-0001](done/BOOP-FEAT-0001-phase-1-shell.md) | Phase 1: scaffold, design system, splash and HUD shell |
+| [BOOP-UX-0002](done/BOOP-UX-0002-mockup-redesign.md) | Redesign Phase 1 UI to follow the earlier interactive mockup |
+| [BOOP-UX-0001](done/BOOP-UX-0001-app-icon.md) | Minimal boop. app icon for Android, iOS and Web |
+| [BOOP-CHORE-0002](done/BOOP-CHORE-0002-version-control.md) | Git repository and local commit history |
 
 ## Research
 
@@ -35,14 +35,16 @@ This is the navigation hub for boop. work items. The rules live in
 
 ## How tracking works
 
-- **One file per story** at `docs/tracking/<ID>-<slug>.md`. When a story is
+- **One file per story** at `docs/tracking/stories/<ID>-<slug>.md`. When a story is
   done, move it to [done/](done/) and update this index. Epics go in
   [epics/](epics/), and only when they group several stories.
-- **IDs are stable.** Each prefix numbers on its own: `BUG`, `FEAT`, `UX`,
-  `PERF`, `EXP` and `CHORE` for stories, `EPIC` for epics. Never reuse or
+- **IDs are stable:** `BOOP-<TYPE>-<NNNN>`. Each type numbers on its own.
+  Supported types and standalone rules are in [WORKFLOW](../WORKFLOW.md);
+  historical aliases/paths are in [LEGACY_IDS](LEGACY_IDS.md). Never reuse or
   renumber an ID, even for a deleted or merged story.
-- **Next free IDs:** BUG-002, FEAT-004, UX-004, PERF-001, EXP-001,
-  CHORE-003, EPIC-002. Update this line whenever you allocate an ID.
+- **Next free IDs:** BOOP-BUG-0002, BOOP-FEAT-0004, BOOP-UX-0004, BOOP-PERF-0001, BOOP-EXP-0001,
+  BOOP-CHORE-0003, BOOP-EPIC-0002, BOOP-DOCS-0001, BOOP-SPIKE-0001.
+  One writer reserves IDs here before parallel work; update this line on allocation.
 - **Status values:**
     - Proposed: an idea, not approved to build.
     - Approved: the user asked for it.

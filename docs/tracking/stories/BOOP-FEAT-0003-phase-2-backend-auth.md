@@ -1,4 +1,6 @@
-# FEAT-003: Phase 2 Supabase schema, location privacy, RLS and auth
+# BOOP-FEAT-0003: Phase 2 Supabase schema, location privacy, RLS and auth
+
+**Legacy ID:** `FEAT-003` (same story; not a new allocation).
 
 **Status:** In progress. The code is complete and tested locally; it has not
 been deployed to a hosted Supabase project. The user asked for Phase 2 with
@@ -49,7 +51,7 @@ All of these are agent decisions. The user can override any of them.
   - Fuzzy points snap to the centre of a 250 m grid cell, so they are at most
     about 177 m from the true point. The app shows a 200 m precision radius.
   - Distances and ordering use the fuzzed point.
-  - See [research/location-privacy.md](research/location-privacy.md).
+  - See [research/location-privacy.md](../research/location-privacy.md).
 - **Guests.**
   - Anonymous guests count as unverified, so they always get fuzzy
     locations.
@@ -101,6 +103,13 @@ All of these are agent decisions. The user can override any of them.
   README's backend section.
 - Configure Google OAuth, the redirect URLs, anonymous sign-ins and the email
   template in the dashboard.
+- From the archived handoff: verify the intended linked target and existing
+  migration state before deployment. A prior `db push` reached a stopped local
+  stack; the suggested `--remote` route was not independently verified. Never
+  push migrations automatically.
+- Verify the email code template and SMTP delivery to non-team users. The
+  handoff reported default-sender team/rate limits; check current provider
+  limits rather than treating those historical numbers as current.
 - Run the app with `env/supabase.json` on Android, iOS and the web, and check
   each sign-in method.
 - Not part of Phase 2: a storage bucket for photos, Realtime, and client

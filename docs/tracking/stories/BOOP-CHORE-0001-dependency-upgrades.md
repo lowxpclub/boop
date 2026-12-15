@@ -1,4 +1,6 @@
-# CHORE-001: Upgrade flutter_riverpod and go_router when the SDK allows
+# BOOP-CHORE-0001: Upgrade flutter_riverpod and go_router when the SDK allows
+
+**Legacy ID:** `CHORE-001` (same story; not a new allocation).
 
 **Status:** Blocked on a decision about the shared Flutter SDK.
 
@@ -18,4 +20,4 @@ Flutter 3.38.7 with Dart 3.10.7.
 - Once the SDK moves, bump both packages and check their migration notes
   (go_router 18 is a major version).
 - Then run analyze and test, and update the toolchain tables in
-  [README.md](../../README.md) and [AGENTS.md](../../AGENTS.md).
+  [README.md](../../../README.md) and [AGENTS.md](../../../AGENTS.md).

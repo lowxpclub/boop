@@ -1,7 +1,7 @@
 # iOS on Xcode 27: simulator builds and the UIScene lifecycle
 
 These findings come from Phase 1 on Flutter 3.38.7, Xcode 27.2 and the
-iOS 27.2 simulator. They support [BUG-001](../BUG-001-ios-simulator-build-xcode-27.md)
+iOS 27.2 simulator. They support [BOOP-BUG-0001](../stories/BOOP-BUG-0001-ios-simulator-build-xcode-27.md)
 and the iOS notes in [README.md](../../../README.md).
 
 ## Simulator build fails in lipo thinning

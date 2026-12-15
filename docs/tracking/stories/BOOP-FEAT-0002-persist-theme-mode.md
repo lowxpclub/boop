@@ -1,4 +1,6 @@
-# FEAT-002: Remember the Dusk / Warm Paper choice across launches
+# BOOP-FEAT-0002: Remember the Dusk / Warm Paper choice across launches
+
+**Legacy ID:** `FEAT-002` (same story; not a new allocation).
 
 **Status:** Proposed, needs a decision. Not approved to build.
 

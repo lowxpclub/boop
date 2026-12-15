@@ -62,3 +62,6 @@ key.properties
 *.mobileprovision
 google-services.json
 GoogleService-Info.plist
+
+# Standalone raw notes; not backed up or part of processed documentation
+/tmp/notes-inbox/

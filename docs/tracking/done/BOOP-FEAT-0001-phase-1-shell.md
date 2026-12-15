@@ -1,4 +1,6 @@
-# FEAT-001: Phase 1 scaffold, design system, splash and HUD shell
+# BOOP-FEAT-0001: Phase 1 scaffold, design system, splash and HUD shell
+
+**Legacy ID:** `FEAT-001` (same story; not a new allocation).
 
 **Status:** Done. Handed off to the coordinator after validation.
 
@@ -22,14 +24,14 @@ reusing an earlier attempt.
 
 - **Packages.** flutter_riverpod 3.3.2 and go_router 17.5.0 are the newest
   versions compatible with the user's shared Flutter 3.38.7 SDK. The SDK is
-  not upgraded; see [CHORE-001](../CHORE-001-dependency-upgrades.md).
+  not upgraded; see [BOOP-CHORE-0001](../stories/BOOP-CHORE-0001-dependency-upgrades.md).
 - **Honesty.** Placeholder tabs say plainly that features arrive later, and
   show no invented live data. See [PRODUCT.md](../../../PRODUCT.md).
 - **Paper accent colour.** Warm Paper uses a darker accent for text
   (`#9C4F63`), because Dusty Rose `#DF9A9A` on paper is only about 2:1
   contrast. See [DESIGN.md](../../../DESIGN.md).
 - **Theme state.** The theme choice is held in memory only. Persisting it is
-  [FEAT-002](../FEAT-002-persist-theme-mode.md).
+  [BOOP-FEAT-0002](../stories/BOOP-FEAT-0002-persist-theme-mode.md).
 
 ## Verification at handoff
 
@@ -40,11 +42,11 @@ reusing an earlier attempt.
 - The iOS 27.2 simulator showed the splash and Nearby via `flutter run`. The
   iOS build needed the UIScene migration; see
   [research/ios-xcode-27.md](../research/ios-xcode-27.md) and
-  [BUG-001](../BUG-001-ios-simulator-build-xcode-27.md).
+  [BOOP-BUG-0001](../stories/BOOP-BUG-0001-ios-simulator-build-xcode-27.md).
 
 ## Follow-ups
 
-- [UX-001](UX-001-app-icon.md): launcher icons were still the Flutter
+- [BOOP-UX-0001](BOOP-UX-0001-app-icon.md): launcher icons were still the Flutter
   defaults.
-- [UX-002](UX-002-mockup-redesign.md): the user later rejected the visual
+- [BOOP-UX-0002](BOOP-UX-0002-mockup-redesign.md): the user later rejected the visual
   design.
