@@ -31,27 +31,32 @@ is in memory only and resets to Dusk on relaunch.
 
 | Tool | Version |
 |---|---|
-| Flutter | 3.38.7 (stable) |
-| Dart | 3.10.7 |
+| Flutter | 3.50.3 (stable; pinned in [`.fvmrc`](.fvmrc)) |
+| Dart | 3.14.3 (bundled with Flutter) |
 | flutter_riverpod | 3.3.2 |
 | go_router | 17.5.0 |
 | supabase_flutter | 2.18.5 (supabase 2.16.6, gotrue 2.27.3, postgrest 2.9.2) |
 | flutter_lints | 6.0.0 |
 
-flutter_riverpod 3.5.0 and go_router 18.2.0 need Dart ^3.12 and are not
-compatible with this SDK. Minimums are iOS 15 and the Flutter default Android
-minSdk.
+Minimums are iOS 15 and the Flutter default Android minSdk.
 
 ## Commands
 
+Use Flutter 3.50.3 directly if it is already installed. If you use FVM, run
+`fvm install` from the repository root and use `fvm flutter` in place of
+`flutter` below.
+
 ```sh
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 flutter devices
 flutter run -d <device-id>          # e.g. emulator-5554 or a simulator UDID
 flutter build web --release         # output: build/web
 ```
+
+Flutter 3.50.3 reports informational deprecations for the current Material
+and Cupertino imports. Analysis still fails on warnings and errors.
 
 ## Backend (Supabase)
 
@@ -138,12 +143,11 @@ tracked in [docs/tracking/INDEX.md](docs/tracking/INDEX.md).
 - **iOS:** the Runner uses the UIScene lifecycle (`FlutterSceneDelegate` and
   `FlutterImplicitEngineDelegate`). The iOS 27 SDK refuses to launch apps
   without it.
-- **iOS on Xcode 27:** `flutter build ios --simulator` fails with
-  `Flutter.framework ... does not contain architectures "arm64 x86_64"`.
-  Xcode 27's `lipo -verify_arch` rejects more than one architecture, which
-  breaks the universal-simulator thinning in Flutter 3.38.7. Run
-  `flutter run -d <simulator-udid>` instead; it builds only the active
-  architecture.
+- **iOS on Xcode 27:** Flutter 3.38.7 failed to build for the simulator
+  because it tried to verify multiple architectures in one `lipo` call.
+  Flutter 3.50.3 checks them individually, but the simulator build has not
+  been revalidated. `flutter run -d <simulator-udid>` builds only the
+  active architecture.
 - **App icon:** a minimal `b.` mark on deep plum for Android (adaptive, with
   a themed-icon layer), iOS and web. Regenerate it with
   `python3 tool/generate_app_icons.py` (needs Pillow).

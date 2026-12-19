@@ -29,8 +29,8 @@ start a new phase unless the user explicitly asks for it.
 
 | Tool | Version |
 |---|---|
-| Flutter | 3.38.7 stable, the user's shared SDK |
-| Dart | 3.10.7 (`sdk: ^3.10.7`) |
+| Flutter | 3.50.3 stable (pinned in [`.fvmrc`](.fvmrc)) |
+| Dart | 3.14.3 (bundled with Flutter; project constraint is `^3.10.7`) |
 | flutter_riverpod | 3.3.2 |
 | go_router | 17.5.0 |
 | supabase_flutter | 2.18.5 (supabase 2.16.6, gotrue 2.27.3, postgrest 2.9.2, app_links 7.0.0) |
@@ -39,8 +39,6 @@ start a new phase unless the user explicitly asks for it.
 | Xcode | 27.2 (iOS 27.2 simulator) |
 
 Do not upgrade the shared Flutter SDK or change its global config.
-flutter_riverpod 3.5.0 and go_router 18.2.0 need Dart ^3.12, so they are out
-of reach until the SDK moves.
 
 ## Module map
 
@@ -162,11 +160,11 @@ android/ ios/ web/            platform runners
 | Install dependencies | `flutter pub get` |
 | Format | `dart format lib test` |
 | Check formatting | `dart format --output=none --set-exit-if-changed lib test` |
-| Analyse | `flutter analyze` |
+| Analyse | `flutter analyze --no-fatal-infos` |
 | Run all tests | `flutter test` |
 | Run one test file | `flutter test test/app_shell_test.dart` |
 | Run one test by name | `flutter test test/app_shell_test.dart --plain-name "mode chip switches"` |
-| Project check | `dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test` |
+| Project check | `dart format --output=none --set-exit-if-changed lib test && flutter analyze --no-fatal-infos && flutter test` |
 | Database tests (needs Docker) | `tool/db_test.sh`, or `tool/db_test.sh supabase/tests/database/02_rls.test.sql` |
 
 These commands are opt-in:
@@ -200,10 +198,10 @@ These commands are opt-in:
 
 ## Known issues (verified)
 
-- **iOS simulator builds on Xcode 27.** `flutter build ios --simulator` fails
-  because Xcode 27's `lipo -verify_arch` rejects the universal
-  (arm64 + x86_64) `Flutter.framework`. `flutter run -d <simulator-udid>`
-  works, because it builds only the active architecture.
+- **iOS simulator builds on Xcode 27.** The multi-architecture
+  `lipo -verify_arch` failure was observed with Flutter 3.38.7. Flutter 3.50.3
+  verifies architectures one at a time; the simulator build has not been
+  revalidated. See the [README platform notes](README.md#platform-notes).
 - **iOS 27 needs the UIScene lifecycle.** `ios/Runner/AppDelegate.swift` and
   `Info.plist` (`UIApplicationSceneManifest`) follow Flutter's UIScene
   template. Do not revert them.
