@@ -12,6 +12,7 @@ This is the navigation hub for boop. work items. The rules live in
 | [BOOP-FEAT-0002](stories/BOOP-FEAT-0002-persist-theme-mode.md) | Remember the Dusk / Warm Paper choice across launches | Proposed, needs decision |
 | [BOOP-UX-0003](stories/BOOP-UX-0003-mascot-art.md) | PS1-style low-poly cat and dog mascot art | Proposed, waiting on art |
 | [BOOP-CHORE-0001](stories/BOOP-CHORE-0001-dependency-upgrades.md) | Upgrade flutter_riverpod and go_router when the SDK allows | Blocked on SDK decision |
+| [BOOP-SPIKE-0001](stories/BOOP-SPIKE-0001-shared-account-ngo-separation.md) | Shared lowxp.club account and NGO data separation | Proposed, needs ownership decision |
 
 ## Epics
 
@@ -43,7 +44,7 @@ This is the navigation hub for boop. work items. The rules live in
   historical aliases/paths are in [LEGACY_IDS](LEGACY_IDS.md). Never reuse or
   renumber an ID, even for a deleted or merged story.
 - **Next free IDs:** BOOP-BUG-0002, BOOP-FEAT-0004, BOOP-UX-0004, BOOP-PERF-0001, BOOP-EXP-0001,
-  BOOP-CHORE-0003, BOOP-EPIC-0002, BOOP-DOCS-0001, BOOP-SPIKE-0001.
+  BOOP-CHORE-0003, BOOP-EPIC-0002, BOOP-DOCS-0001, BOOP-SPIKE-0002.
   One writer reserves IDs here before parallel work; update this line on allocation.
 - **Status values:**
     - Proposed: an idea, not approved to build.
